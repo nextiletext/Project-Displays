@@ -1,625 +1,1320 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Some of my projects</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Some of my projects</title>
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #090c10;
-            background-image: 
-                radial-gradient(circle at 50% 0%, rgba(56, 139, 253, 0.15) 0%, transparent 55%),
-                radial-gradient(circle at 85% 90%, rgba(163, 113, 247, 0.08) 0%, transparent 45%);
-            color: #c9d1d9;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            padding: 40px 16px 120px 16px;
-            overflow-x: hidden;
-        }
+  <!-- iOS PWA Settings -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="My Projects">
+  <link rel="apple-touch-icon" href="icon-512.png">
 
-        /* Click to Enter Overlay */
-        #entryOverlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(9, 12, 16, 0.88);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 999;
-            transition: opacity 0.5s ease, visibility 0.5s ease;
-        }
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
 
-        #entryOverlay.hidden {
-            opacity: 0;
-            visibility: hidden;
-            pointer-events: none;
-        }
+  <!-- Google Fonts: Syne, Space Grotesk & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
 
-        .enter-btn {
-            background: rgba(22, 27, 34, 0.85);
-            color: #f0f6fc;
-            border: 1px solid rgba(88, 166, 255, 0.5);
-            border-radius: 16px;
-            padding: 22px 36px;
-            font-size: 1.2rem;
-            font-weight: 700;
-            letter-spacing: 0.02em;
-            cursor: pointer;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 24px rgba(88, 166, 255, 0.2);
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), 
-                        border-color 0.2s ease, 
-                        box-shadow 0.2s ease,
-                        color 0.2s ease;
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            sans: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
         }
+      }
+    }
+  </script>
 
-        .enter-btn:hover {
-            transform: scale(1.05);
-            border-color: #58a6ff;
-            color: #58a6ff;
-            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), 0 0 32px rgba(88, 166, 255, 0.35);
-        }
+  <style>
+    :root {
+      --bg-void: #050508;
+      --accent-primary: #00f0ff;
+      --accent-secondary: #a855f7;
+      --accent-rgb-1: 0, 240, 255;
+      --accent-rgb-2: 168, 85, 247;
+      --card-bg: rgba(12, 13, 20, 0.64);
+      --card-border: rgba(255, 255, 255, 0.09);
+    }
 
-        .enter-btn:active {
-            transform: scale(0.98);
-        }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-        .container {
-            width: 100%;
-            max-width: 840px;
-            text-align: center;
-            opacity: 0;
-            transform: translateY(12px);
-            transition: opacity 0.6s ease 0.15s, transform 0.6s ease 0.15s;
-        }
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-void);
+      color: #f8fafc;
+    }
 
-        .container.visible {
-            opacity: 1;
-            transform: translateY(0);
-        }
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      background-color: var(--bg-void);
+      font-family: 'Space Grotesk', sans-serif;
+    }
 
-        h1 {
-            font-size: 2.2rem;
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            background: linear-gradient(135deg, #ffffff 30%, #79c0ff 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 36px;
-        }
+    /* Fullscreen Fixed Three.js Canvas */
+    #webgl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      display: block;
+      pointer-events: auto;
+    }
 
-        /* Responsive Grid Layout */
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 16px;
-        }
+    /* Subtle Vignette & Scanline HUD Overlay */
+    .hud-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 35%, transparent 25%, rgba(5, 5, 8, 0.72) 100%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+    }
 
-        .btn {
-            position: relative;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            min-height: 96px;
-            background: rgba(22, 27, 34, 0.75);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            color: #f0f6fc;
-            border: 1px solid rgba(48, 54, 61, 0.8);
-            border-radius: 14px;
-            padding: 20px 16px;
-            text-decoration: none;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), 
-                        background-color 0.2s ease, 
-                        border-color 0.2s ease, 
-                        box-shadow 0.2s ease;
-            overflow: hidden;
-        }
+    /* Click to Enter Overlay */
+    #entryOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 5, 8, 0.85);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      z-index: 999;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
 
-        .btn::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 15%;
-            right: 15%;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, rgba(88, 166, 255, 0.4), transparent);
-            opacity: 0;
-            transition: opacity 0.2s ease;
-        }
+    #entryOverlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
 
-        .btn:hover {
-            background: rgba(33, 38, 45, 0.95);
-            border-color: #58a6ff;
-            transform: translateY(-4px);
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4), 0 0 16px rgba(88, 166, 255, 0.15);
-        }
+    .enter-btn {
+      position: relative;
+      background: linear-gradient(135deg, rgba(16, 18, 28, 0.9), rgba(10, 12, 20, 0.9));
+      color: #ffffff;
+      border: 1px solid rgba(var(--accent-rgb-1), 0.55);
+      border-radius: 20px;
+      padding: 20px 38px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow:
+        0 12px 40px rgba(0, 0, 0, 0.65),
+        0 0 30px rgba(var(--accent-rgb-1), 0.25);
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  border-color 0.25s ease,
+                  box-shadow 0.25s ease;
+    }
 
-        .btn:hover::before {
-            opacity: 1;
-        }
+    .enter-btn:hover {
+      transform: scale(1.05);
+      border-color: var(--accent-primary);
+      box-shadow:
+        0 16px 50px rgba(0, 0, 0, 0.75),
+        0 0 42px rgba(var(--accent-rgb-1), 0.45);
+    }
 
-        .btn:active {
-            transform: translateY(-1px) scale(0.98);
-        }
+    .enter-btn:active {
+      transform: scale(0.97);
+    }
 
-        .title {
-            font-size: 1.05rem;
-            font-weight: 600;
-            color: #f0f6fc;
-            transition: color 0.2s ease;
-        }
+    /* Main Content Layer */
+    .content-layer {
+      position: relative;
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.7s ease 0.15s, transform 0.7s ease 0.15s;
+    }
 
-        .btn:hover .title {
-            color: #58a6ff;
-        }
+    .content-layer.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
 
-        .subtext {
-            display: inline-block;
-            font-size: 0.72rem;
-            font-weight: 500;
-            color: #8b949e;
-            background: rgba(13, 17, 23, 0.6);
-            border: 1px solid rgba(48, 54, 61, 0.6);
-            border-radius: 999px;
-            padding: 2px 10px;
-            margin-top: 8px;
-        }
+    .interactive {
+      pointer-events: auto;
+    }
 
-        /* Special styling for the secret card */
-        .btn.secret:hover {
-            border-color: #a371f7;
-            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4), 0 0 16px rgba(163, 113, 247, 0.2);
-        }
-        .btn.secret:hover .title {
-            color: #d2a8ff;
-        }
+    /* Metallic Chrome Gradient Title */
+    .chrome-title {
+      background: linear-gradient(
+        180deg,
+        #ffffff 0%,
+        #e2e8f0 38%,
+        var(--accent-primary) 72%,
+        var(--accent-secondary) 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 28px rgba(var(--accent-rgb-1), 0.28));
+    }
 
-        /* Floating Glassmorphic Audio Dock */
-        .audio-dock {
-            position: fixed;
-            bottom: 22px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: rgba(22, 27, 34, 0.85);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(48, 54, 61, 0.9);
-            border-radius: 999px;
-            padding: 8px 16px;
-            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5), 0 0 15px rgba(88, 166, 255, 0.12);
-            z-index: 100;
-            user-select: none;
-            transition: border-color 0.2s ease;
-        }
+    /* Glassmorphic Project Cards */
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 12px 40px -10px rgba(0, 0, 0, 0.75);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.3s ease,
+                  box-shadow 0.3s ease;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
 
-        .audio-dock:hover {
-            border-color: rgba(88, 166, 255, 0.5);
-        }
+    .glass-card:hover {
+      border-color: rgba(var(--accent-rgb-1), 0.55);
+      box-shadow:
+        0 20px 50px -12px rgba(0, 0, 0, 0.85),
+        0 0 26px -4px rgba(var(--accent-rgb-1), 0.28),
+        inset 0 0 20px rgba(var(--accent-rgb-2), 0.08);
+    }
 
-        .ctrl-btn {
-            background: rgba(33, 38, 45, 0.9);
-            color: #58a6ff;
-            border: 1px solid rgba(88, 166, 255, 0.35);
-            border-radius: 999px;
-            padding: 6px 13px;
-            font-size: 0.82rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            white-space: nowrap;
-        }
+    /* Secret Card Purple Accent */
+    .glass-card.secret-card {
+      border-color: rgba(168, 85, 247, 0.32);
+    }
 
-        .ctrl-btn:hover {
-            background: rgba(88, 166, 255, 0.2);
-            border-color: #58a6ff;
-            color: #f0f6fc;
-        }
+    .glass-card.secret-card:hover {
+      border-color: rgba(192, 132, 252, 0.75);
+      box-shadow:
+        0 20px 50px -12px rgba(0, 0, 0, 0.85),
+        0 0 30px -4px rgba(168, 85, 247, 0.38),
+        inset 0 0 22px rgba(168, 85, 247, 0.14);
+    }
 
-        .ctrl-btn:active {
-            transform: scale(0.95);
-        }
+    /* Floating Glassmorphic Audio Dock */
+    .audio-dock {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(12, 13, 20, 0.82);
+      backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 9999px;
+      padding: 8px 16px;
+      box-shadow:
+        0 10px 35px rgba(0, 0, 0, 0.7),
+        0 0 20px rgba(var(--accent-rgb-1), 0.16);
+      z-index: 100;
+      user-select: none;
+      transition: border-color 0.25s ease;
+    }
 
-        .ctrl-btn.muted {
-            color: #f85149;
-            border-color: rgba(248, 81, 73, 0.45);
-            background: rgba(248, 81, 73, 0.12);
-        }
+    .audio-dock:hover {
+      border-color: rgba(var(--accent-rgb-1), 0.45);
+    }
 
-        .ctrl-btn.muted:hover {
-            background: rgba(248, 81, 73, 0.25);
-            border-color: #f85149;
-        }
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--accent-primary);
+      border: 1px solid rgba(var(--accent-rgb-1), 0.35);
+      border-radius: 9999px;
+      padding: 6px 13px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
 
-        .divider {
-            width: 1px;
-            height: 18px;
-            background: rgba(48, 54, 61, 0.9);
-        }
+    .ctrl-btn:hover {
+      background: rgba(var(--accent-rgb-1), 0.2);
+      border-color: var(--accent-primary);
+      color: #ffffff;
+    }
 
-        .volume-wrap {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
+    .ctrl-btn:active {
+      transform: scale(0.95);
+    }
 
-        input[type="range"].volume-slider {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 95px;
-            height: 5px;
-            background: rgba(48, 54, 61, 0.9);
-            border-radius: 999px;
-            outline: none;
-            cursor: pointer;
-        }
+    .ctrl-btn.muted {
+      color: #fb7185;
+      border-color: rgba(251, 113, 133, 0.45);
+      background: rgba(251, 113, 133, 0.14);
+    }
 
-        input[type="range"].volume-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 15px;
-            height: 15px;
-            border-radius: 50%;
-            background: #58a6ff;
-            border: 2px solid #090c10;
-            box-shadow: 0 0 8px rgba(88, 166, 255, 0.65);
-            cursor: pointer;
-            transition: transform 0.15s ease;
-        }
+    .ctrl-btn.muted:hover {
+      background: rgba(251, 113, 133, 0.25);
+      border-color: #fb7185;
+    }
 
-        input[type="range"].volume-slider::-webkit-slider-thumb:hover {
-            transform: scale(1.2);
-        }
+    input[type="range"].volume-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 90px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 9999px;
+      outline: none;
+      cursor: pointer;
+    }
 
-        input[type="range"].volume-slider::-moz-range-thumb {
-            width: 15px;
-            height: 15px;
-            border-radius: 50%;
-            background: #58a6ff;
-            border: 2px solid #090c10;
-            box-shadow: 0 0 8px rgba(88, 166, 255, 0.65);
-            cursor: pointer;
-        }
+    input[type="range"].volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      border: 2px solid #050508;
+      box-shadow: 0 0 10px rgba(var(--accent-rgb-1), 0.8);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
 
-        .vol-value {
-            font-size: 0.78rem;
-            font-weight: 600;
-            color: #8b949e;
-            min-width: 34px;
-            text-align: right;
-            font-variant-numeric: tabular-nums;
-        }
+    input[type="range"].volume-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
 
-        /* Mobile Adjustments */
-        @media (max-width: 500px) {
-            body {
-                padding: 28px 14px 100px 14px;
-            }
-            h1 {
-                font-size: 1.75rem;
-                margin-bottom: 28px;
-            }
-            .grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 12px;
-            }
-            .btn {
-                min-height: 86px;
-                padding: 16px 10px;
-            }
-            .title {
-                font-size: 0.92rem;
-            }
-            .subtext {
-                font-size: 0.68rem;
-                padding: 2px 8px;
-            }
-            .enter-btn {
-                font-size: 1.05rem;
-                padding: 18px 28px;
-            }
-            .audio-dock {
-                bottom: 16px;
-                padding: 8px 12px;
-                gap: 8px;
-            }
-            .ctrl-btn {
-                padding: 5px 10px;
-                font-size: 0.78rem;
-            }
-            input[type="range"].volume-slider {
-                width: 72px;
-            }
-            .vol-value {
-                font-size: 0.72rem;
-                min-width: 30px;
-            }
-        }
-    </style>
-    <!-- iOS PWA Settings -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="My Projects">
-    <link rel="apple-touch-icon" href="icon-512.png">
+    input[type="range"].volume-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      border: 2px solid #050508;
+      box-shadow: 0 0 10px rgba(var(--accent-rgb-1), 0.8);
+      cursor: pointer;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050508;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(var(--accent-rgb-1), 0.35);
+      border-radius: 9999px;
+    }
+  </style>
 </head>
-<body>
+<body class="antialiased selection:bg-cyan-400 selection:text-black">
 
-    <!-- Click to View Projects Overlay -->
-    <div id="entryOverlay">
-        <button id="enterBtn" class="enter-btn">Click to view projects</button>
+  <!-- Three.js WebGL Background Canvas -->
+  <canvas id="webgl-canvas"></canvas>
+
+  <!-- Subtle Vignette & Scanline Overlay -->
+  <div class="hud-overlay"></div>
+
+  <!-- Click to View Projects Overlay -->
+  <div id="entryOverlay">
+    <div class="font-mono text-xs tracking-[0.26em] uppercase text-slate-400">
+      NEXTILE // INTERACTIVE ARCHIVE
     </div>
+    <button id="enterBtn" class="enter-btn">Click to view projects</button>
+  </div>
 
-    <div id="mainContent" class="container">
-        <h1>Some of my projects</h1>
+  <!-- Toast Banner (Replaces native alert/confirm for PWA guidance) -->
+  <div id="pwaBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%]">
+    <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[#0c0d14]/95 backdrop-blur-xl border border-cyan-400/40 shadow-[0_0_28px_rgba(0,240,255,0.22)]">
+      <p id="pwaBannerText" class="font-mono text-xs text-slate-200 leading-relaxed"></p>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="pwaInstallBtn" class="hidden px-3 py-1.5 rounded-xl font-mono text-xs font-bold bg-cyan-400 text-black hover:bg-cyan-300 transition">
+          Install
+        </button>
+        <button id="pwaCloseBtn" class="px-2.5 py-1.5 rounded-xl font-mono text-xs text-slate-400 hover:text-white bg-white/[0.06]">
+          ✕
+        </button>
+      </div>
+    </div>
+  </div>
 
-        <div class="grid">
-            <a href="https://nextiletext.github.io/NextOS/" target="_blank" class="btn">
-                <span class="title">NextOS</span>
-                <span class="subtext">Desktop Recommended</span>
-            </a>
+  <!-- Main Interface Layer -->
+  <div id="mainContent" class="content-layer min-h-screen flex flex-col justify-between pb-28">
+    
+    <!-- Top HUD Header -->
+    <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-2 flex flex-wrap items-center justify-between gap-3">
+      <div class="interactive flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/[0.04] backdrop-blur-md border border-white/10">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style="background-color: var(--accent-primary);"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2" style="background-color: var(--accent-primary);"></span>
+        </span>
+        <span class="font-mono text-[11px] sm:text-xs tracking-widest uppercase text-slate-300">
+          PROJECTS // <span class="text-white font-semibold">15 BUILDS</span>
+        </span>
+      </div>
 
-            <a href="https://nextiletext.github.io/Dino-Tracker/" target="_blank" class="btn">
-                <span class="title">Dino Tracker</span>
-            </a>
+      <!-- Theme Switcher -->
+      <div class="interactive flex items-center gap-1.5 p-1 rounded-full bg-white/[0.04] backdrop-blur-md border border-white/10">
+        <button data-theme="cyber" class="theme-btn px-3 py-1 rounded-full font-mono text-[11px] uppercase tracking-wider transition-all bg-white/15 text-white">
+          Cyber Chrome
+        </button>
+        <button data-theme="ultraviolet" class="theme-btn px-3 py-1 rounded-full font-mono text-[11px] uppercase tracking-wider text-slate-400 hover:text-white transition-all">
+          Ultraviolet
+        </button>
+        <button data-theme="crimson" class="theme-btn px-3 py-1 rounded-full font-mono text-[11px] uppercase tracking-wider text-slate-400 hover:text-white transition-all">
+          Crimson
+        </button>
+      </div>
+    </header>
 
-            <a href="https://nextiletext.github.io/Number-Guessing-Game" target="_blank" class="btn">
-                <span class="title">Number Guessing Game</span>
-            </a>
-
-            <a href="https://nextiletext.github.io/jurassic-park-website/" target="_blank" class="btn">
-                <span class="title">Jurassic World</span>
-            </a>
-
-            <a href="https://nextiletext.github.io/Weather-app3/" target="_blank" class="btn">
-                <span class="title">Weather App</span>
-            </a>
-
-            <a href="https://nextiletext.github.io/VoxelCraft3D/" target="_blank" class="btn">
-                <span class="title">Minecraft</span>
-                <span class="subtext">replica edition by me</span>
-            </a>
-
-            <a href="https://nextiletext.github.io/ninjago-info/" target="_blank" class="btn">
-                <span class="title">Ninjago</span>
-            </a>
-
-            <a href="https://nextiletext.github.io/search/" target="_blank" class="btn">
-                <span class="title">MyGoogle</span>
-            </a>
-
-            <a href="https://nextiletext.github.io/Recall-Deck/" target="_blank" class="btn">
-                <span class="title">Recall Deck</span>
-                <span class="subtext">Revision site that I used</span>
-            </a>
-
-            <a href="https://nextiletext.github.io/PythonEditor/" target="_blank" class="btn">
-                <span class="title">Python Editor</span>
-            </a>
-
-            <a href="https://nextiletext.github.io/HighwayDodger/" target="_blank" class="btn">
-                <span class="title">Highway Dodger (Game)</span>
-            </a>
-
-            <a href="https://nextiletext.github.io/2Ddrift/" target="_blank" class="btn">
-                <span class="title">Drift Game</span>
-            </a>
-
-            <a href="https://nextiletext.github.io/2Ddrift2/" target="_blank" class="btn">
-                <span class="title">Drift Game(2-Player)</span>
-            </a>
-
-            <a href="https://nextiletext.github.io/3D-Racing/" target="_blank" class="btn">
-                <span class="title">3D Racing Game</span>
-            </a>
-
-            <a href="https://nextiletext.github.io/Secret/" target="_blank" class="btn secret">
-                <span class="title">something suspicious</span>
-            </a>
+    <!-- Main Container -->
+    <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10">
+      
+      <!-- Hero Header -->
+      <section class="text-center max-w-3xl mx-auto mb-10 sm:mb-12">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full mb-4 bg-white/[0.04] border border-white/10 backdrop-blur-md">
+          <span class="font-mono text-[11px] tracking-[0.22em] uppercase" style="color: var(--accent-primary);">
+            WEB APPS · GAMES · EXPERIMENTS
+          </span>
         </div>
+
+        <h1 class="font-display font-extrabold text-4xl sm:text-6xl md:text-7xl tracking-tight leading-tight mb-4 chrome-title select-none">
+          Some of my projects
+        </h1>
+
+        <p class="font-mono text-xs sm:text-sm tracking-[0.18em] text-slate-300/80 uppercase">
+          CLICK ANY CARD TO LAUNCH // CLICK BACKGROUND TO PULSE 3D CORE
+        </p>
+      </section>
+
+      <!-- Responsive Grid of All 15 Exact Project Links -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+
+        <!-- 1. NextOS -->
+        <a href="https://nextiletext.github.io/NextOS/" target="_blank" rel="noopener noreferrer"
+           class="interactive tilt-card glass-card group rounded-3xl p-5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center bg-cyan-400/10 border border-cyan-400/25">
+              <svg class="w-6 h-6" style="color: var(--accent-primary);" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+                <line x1="8" y1="21" x2="16" y2="21"></line>
+                <line x1="12" y1="17" x2="12" y2="21"></line>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <span class="block font-bold text-lg text-white group-hover:text-cyan-300 transition-colors truncate">NextOS</span>
+              <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full font-mono text-[10px] uppercase tracking-wider bg-cyan-400/15 text-cyan-200 border border-cyan-400/30">
+                Desktop Recommended
+              </span>
+            </div>
+          </div>
+          <div class="w-9 h-9 shrink-0 rounded-xl bg-white/[0.05] group-hover:bg-white/[0.14] flex items-center justify-center transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+            <svg class="w-4 h-4 text-slate-300 group-hover:text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/>
+            </svg>
+          </div>
+        </a>
+
+        <!-- 2. Dino Tracker -->
+        <a href="https://nextiletext.github.io/Dino-Tracker/" target="_blank" rel="noopener noreferrer"
+           class="interactive tilt-card glass-card group rounded-3xl p-5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center bg-emerald-400/10 border border-emerald-400/25">
+              <svg class="w-6 h-6 text-emerald-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <span class="block font-bold text-lg text-white group-hover:text-cyan-300 transition-colors truncate">Dino Tracker</span>
+              <span class="block font-mono text-xs text-slate-400 mt-0.5">Interactive Map & Radar</span>
+            </div>
+          </div>
+          <div class="w-9 h-9 shrink-0 rounded-xl bg-white/[0.05] group-hover:bg-white/[0.14] flex items-center justify-center transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+            <svg class="w-4 h-4 text-slate-300 group-hover:text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/>
+            </svg>
+          </div>
+        </a>
+
+        <!-- 3. Number Guessing Game -->
+        <a href="https://nextiletext.github.io/Number-Guessing-Game" target="_blank" rel="noopener noreferrer"
+           class="interactive tilt-card glass-card group rounded-3xl p-5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center bg-purple-400/10 border border-purple-400/25">
+              <svg class="w-6 h-6 text-purple-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <line x1="4" y1="9" x2="20" y2="9"></line>
+                <line x1="4" y1="15" x2="20" y2="15"></line>
+                <line x1="10" y1="3" x2="8" y2="21"></line>
+                <line x1="16" y1="3" x2="14" y2="21"></line>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <span class="block font-bold text-lg text-white group-hover:text-cyan-300 transition-colors truncate">Number Guessing Game</span>
+              <span class="block font-mono text-xs text-slate-400 mt-0.5">Logic Mini-Game</span>
+            </div>
+          </div>
+          <div class="w-9 h-9 shrink-0 rounded-xl bg-white/[0.05] group-hover:bg-white/[0.14] flex items-center justify-center transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+            <svg class="w-4 h-4 text-slate-300 group-hover:text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/>
+            </svg>
+          </div>
+        </a>
+
+        <!-- 4. Jurassic World -->
+        <a href="https://nextiletext.github.io/jurassic-park-website/" target="_blank" rel="noopener noreferrer"
+           class="interactive tilt-card glass-card group rounded-3xl p-5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center bg-amber-400/10 border border-amber-400/25">
+              <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <span class="block font-bold text-lg text-white group-hover:text-cyan-300 transition-colors truncate">Jurassic World</span>
+              <span class="block font-mono text-xs text-slate-400 mt-0.5">Themed Web Experience</span>
+            </div>
+          </div>
+          <div class="w-9 h-9 shrink-0 rounded-xl bg-white/[0.05] group-hover:bg-white/[0.14] flex items-center justify-center transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+            <svg class="w-4 h-4 text-slate-300 group-hover:text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/>
+            </svg>
+          </div>
+        </a>
+
+        <!-- 5. Weather App -->
+        <a href="https://nextiletext.github.io/Weather-app3/" target="_blank" rel="noopener noreferrer"
+           class="interactive tilt-card glass-card group rounded-3xl p-5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center bg-sky-400/10 border border-sky-400/25">
+              <svg class="w-6 h-6 text-sky-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.5 19H9a7 7 0 116.71-9h1.79a4.5 4.5 0 110 9z"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <span class="block font-bold text-lg text-white group-hover:text-cyan-300 transition-colors truncate">Weather App</span>
+              <span class="block font-mono text-xs text-slate-400 mt-0.5">Live Forecast Utility</span>
+            </div>
+          </div>
+          <div class="w-9 h-9 shrink-0 rounded-xl bg-white/[0.05] group-hover:bg-white/[0.14] flex items-center justify-center transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+            <svg class="w-4 h-4 text-slate-300 group-hover:text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/>
+            </svg>
+          </div>
+        </a>
+
+        <!-- 6. Minecraft -->
+        <a href="https://nextiletext.github.io/VoxelCraft3D/" target="_blank" rel="noopener noreferrer"
+           class="interactive tilt-card glass-card group rounded-3xl p-5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center bg-lime-400/10 border border-lime-400/25">
+              <svg class="w-6 h-6 text-lime-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <span class="block font-bold text-lg text-white group-hover:text-cyan-300 transition-colors truncate">Minecraft</span>
+              <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full font-mono text-[10px] uppercase tracking-wider bg-white/[0.06] text-slate-300 border border-white/10">
+                replica edition by me
+              </span>
+            </div>
+          </div>
+          <div class="w-9 h-9 shrink-0 rounded-xl bg-white/[0.05] group-hover:bg-white/[0.14] flex items-center justify-center transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+            <svg class="w-4 h-4 text-slate-300 group-hover:text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/>
+            </svg>
+          </div>
+        </a>
+
+        <!-- 7. Ninjago -->
+        <a href="https://nextiletext.github.io/ninjago-info/" target="_blank" rel="noopener noreferrer"
+           class="interactive tilt-card glass-card group rounded-3xl p-5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center bg-yellow-400/10 border border-yellow-400/25">
+              <svg class="w-6 h-6 text-yellow-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <span class="block font-bold text-lg text-white group-hover:text-cyan-300 transition-colors truncate">Ninjago</span>
+              <span class="block font-mono text-xs text-slate-400 mt-0.5">Lore & Info Hub</span>
+            </div>
+          </div>
+          <div class="w-9 h-9 shrink-0 rounded-xl bg-white/[0.05] group-hover:bg-white/[0.14] flex items-center justify-center transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+            <svg class="w-4 h-4 text-slate-300 group-hover:text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/>
+            </svg>
+          </div>
+        </a>
+
+        <!-- 8. MyGoogle -->
+        <a href="https://nextiletext.github.io/search/" target="_blank" rel="noopener noreferrer"
+           class="interactive tilt-card glass-card group rounded-3xl p-5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center bg-blue-400/10 border border-blue-400/25">
+              <svg class="w-6 h-6 text-blue-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <span class="block font-bold text-lg text-white group-hover:text-cyan-300 transition-colors truncate">MyGoogle</span>
+              <span class="block font-mono text-xs text-slate-400 mt-0.5">Custom Search Interface</span>
+            </div>
+          </div>
+          <div class="w-9 h-9 shrink-0 rounded-xl bg-white/[0.05] group-hover:bg-white/[0.14] flex items-center justify-center transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+            <svg class="w-4 h-4 text-slate-300 group-hover:text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/>
+            </svg>
+          </div>
+        </a>
+
+        <!-- 9. Recall Deck -->
+        <a href="https://nextiletext.github.io/Recall-Deck/" target="_blank" rel="noopener noreferrer"
+           class="interactive tilt-card glass-card group rounded-3xl p-5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center bg-indigo-400/10 border border-indigo-400/25">
+              <svg class="w-6 h-6 text-indigo-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 19.5A2.5 2.5 0 016.5 17H20"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <span class="block font-bold text-lg text-white group-hover:text-cyan-300 transition-colors truncate">Recall Deck</span>
+              <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full font-mono text-[10px] uppercase tracking-wider bg-white/[0.06] text-slate-300 border border-white/10">
+                Revision site that I used
+              </span>
+            </div>
+          </div>
+          <div class="w-9 h-9 shrink-0 rounded-xl bg-white/[0.05] group-hover:bg-white/[0.14] flex items-center justify-center transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+            <svg class="w-4 h-4 text-slate-300 group-hover:text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/>
+            </svg>
+          </div>
+        </a>
+
+        <!-- 10. Python Editor -->
+        <a href="https://nextiletext.github.io/PythonEditor/" target="_blank" rel="noopener noreferrer"
+           class="interactive tilt-card glass-card group rounded-3xl p-5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center bg-teal-400/10 border border-teal-400/25">
+              <svg class="w-6 h-6 text-teal-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <span class="block font-bold text-lg text-white group-hover:text-cyan-300 transition-colors truncate">Python Editor</span>
+              <span class="block font-mono text-xs text-slate-400 mt-0.5">Browser Code Sandbox</span>
+            </div>
+          </div>
+          <div class="w-9 h-9 shrink-0 rounded-xl bg-white/[0.05] group-hover:bg-white/[0.14] flex items-center justify-center transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+            <svg class="w-4 h-4 text-slate-300 group-hover:text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/>
+            </svg>
+          </div>
+        </a>
+
+        <!-- 11. Highway Dodger (Game) -->
+        <a href="https://nextiletext.github.io/HighwayDodger/" target="_blank" rel="noopener noreferrer"
+           class="interactive tilt-card glass-card group rounded-3xl p-5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center bg-orange-400/10 border border-orange-400/25">
+              <svg class="w-6 h-6 text-orange-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                <line x1="6" y1="12" x2="10" y2="12"></line>
+                <line x1="8" y1="10" x2="8" y2="14"></line>
+                <circle cx="15" cy="13" r="1"></circle>
+                <circle cx="18" cy="11" r="1"></circle>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <span class="block font-bold text-lg text-white group-hover:text-cyan-300 transition-colors truncate">Highway Dodger (Game)</span>
+              <span class="block font-mono text-xs text-slate-400 mt-0.5">Arcade Traffic Reflex</span>
+            </div>
+          </div>
+          <div class="w-9 h-9 shrink-0 rounded-xl bg-white/[0.05] group-hover:bg-white/[0.14] flex items-center justify-center transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+            <svg class="w-4 h-4 text-slate-300 group-hover:text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/>
+            </svg>
+          </div>
+        </a>
+
+        <!-- 12. Drift Game -->
+        <a href="https://nextiletext.github.io/2Ddrift/" target="_blank" rel="noopener noreferrer"
+           class="interactive tilt-card glass-card group rounded-3xl p-5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center bg-rose-400/10 border border-rose-400/25">
+              <svg class="w-6 h-6 text-rose-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <span class="block font-bold text-lg text-white group-hover:text-cyan-300 transition-colors truncate">Drift Game</span>
+              <span class="block font-mono text-xs text-slate-400 mt-0.5">2D Top-Down Drifting</span>
+            </div>
+          </div>
+          <div class="w-9 h-9 shrink-0 rounded-xl bg-white/[0.05] group-hover:bg-white/[0.14] flex items-center justify-center transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+            <svg class="w-4 h-4 text-slate-300 group-hover:text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/>
+            </svg>
+          </div>
+        </a>
+
+        <!-- 13. Drift Game(2-Player) -->
+        <a href="https://nextiletext.github.io/2Ddrift2/" target="_blank" rel="noopener noreferrer"
+           class="interactive tilt-card glass-card group rounded-3xl p-5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center bg-pink-400/10 border border-pink-400/25">
+              <svg class="w-6 h-6 text-pink-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M23 21v-2a4 4 0 00-3-3.87"/>
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 3.13a4 4 0 010 7.75"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <span class="block font-bold text-lg text-white group-hover:text-cyan-300 transition-colors truncate">Drift Game(2-Player)</span>
+              <span class="block font-mono text-xs text-slate-400 mt-0.5">Local Versus Mode</span>
+            </div>
+          </div>
+          <div class="w-9 h-9 shrink-0 rounded-xl bg-white/[0.05] group-hover:bg-white/[0.14] flex items-center justify-center transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+            <svg class="w-4 h-4 text-slate-300 group-hover:text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/>
+            </svg>
+          </div>
+        </a>
+
+        <!-- 14. 3D Racing Game -->
+        <a href="https://nextiletext.github.io/3D-Racing/" target="_blank" rel="noopener noreferrer"
+           class="interactive tilt-card glass-card group rounded-3xl p-5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center bg-cyan-400/10 border border-cyan-400/25">
+              <svg class="w-6 h-6" style="color: var(--accent-primary);" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+                <line x1="4" y1="22" x2="4" y2="15"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <span class="block font-bold text-lg text-white group-hover:text-cyan-300 transition-colors truncate">3D Racing Game</span>
+              <span class="block font-mono text-xs text-slate-400 mt-0.5">WebGL Speed Track</span>
+            </div>
+          </div>
+          <div class="w-9 h-9 shrink-0 rounded-xl bg-white/[0.05] group-hover:bg-white/[0.14] flex items-center justify-center transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+            <svg class="w-4 h-4 text-slate-300 group-hover:text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/>
+            </svg>
+          </div>
+        </a>
+
+        <!-- 15. something suspicious -->
+        <a href="https://nextiletext.github.io/Secret/" target="_blank" rel="noopener noreferrer"
+           class="interactive tilt-card glass-card secret-card group rounded-3xl p-5 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 shrink-0 rounded-2xl flex items-center justify-center bg-purple-500/15 border border-purple-400/35">
+              <svg class="w-6 h-6 text-purple-300" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <span class="block font-bold text-lg text-purple-200 group-hover:text-purple-100 transition-colors truncate">something suspicious</span>
+              <span class="block font-mono text-xs text-purple-300/70 mt-0.5">Classified Access</span>
+            </div>
+          </div>
+          <div class="w-9 h-9 shrink-0 rounded-xl bg-purple-500/15 group-hover:bg-purple-500/30 flex items-center justify-center transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+            <svg class="w-4 h-4 text-purple-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/>
+            </svg>
+          </div>
+        </a>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Floating Glassmorphic Audio Control Dock -->
+  <div class="audio-dock">
+    <button id="playStopBtn" class="ctrl-btn">Stop</button>
+    <button id="muteBtn" class="ctrl-btn">Mute</button>
+    <div class="w-px h-4 bg-white/15"></div>
+    <div class="flex items-center gap-2">
+      <input type="range" id="volumeSlider" class="volume-slider" min="0" max="1" step="0.01" value="0.4">
+      <span id="volValue" class="font-mono text-xs font-semibold text-slate-300 min-w-[34px] text-right tabular-nums">40%</span>
     </div>
+  </div>
 
-    <!-- Floating Audio Control Dock -->
-    <div class="audio-dock">
-        <button id="playStopBtn" class="ctrl-btn">Stop</button>
-        <button id="muteBtn" class="ctrl-btn">Mute</button>
-        <div class="divider"></div>
-        <div class="volume-wrap">
-            <input type="range" id="volumeSlider" class="volume-slider" min="0" max="1" step="0.01" value="0.4">
-            <span id="volValue" class="vol-value">40%</span>
-        </div>
-    </div>
+  <!-- Three.js r187 Scene + Lo-Fi Web Audio Synth + UI Logic -->
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js';
 
-    <script>
-        let audioCtx;
-        let masterGain;
-        let isPlaying = false;
-        let isMuted = false;
-        let chordInterval;
-        let savedVolume = 0.4;
+    // =========================================================================
+    // 1. THEME DEFINITIONS
+    // =========================================================================
+    const THEMES = {
+      cyber: {
+        primary: '#00f0ff',
+        secondary: '#a855f7',
+        rgb1: '0, 240, 255',
+        rgb2: '168, 85, 247',
+        light1: 0x00f0ff,
+        light2: 0xa855f7,
+        light3: 0x38bdf8,
+        ringColor: 0x00f0ff,
+        particleA: new THREE.Color('#00f0ff'),
+        particleB: new THREE.Color('#a855f7'),
+      },
+      ultraviolet: {
+        primary: '#c084fc',
+        secondary: '#ec4899',
+        rgb1: '192, 132, 252',
+        rgb2: '236, 72, 153',
+        light1: 0xc084fc,
+        light2: 0xec4899,
+        light3: 0x6366f1,
+        ringColor: 0xe879f9,
+        particleA: new THREE.Color('#c084fc'),
+        particleB: new THREE.Color('#ec4899'),
+      },
+      crimson: {
+        primary: '#ff2a5f',
+        secondary: '#f97316',
+        rgb1: '255, 42, 95',
+        rgb2: '249, 115, 22',
+        light1: 0xff2a5f,
+        light2: 0xf97316,
+        light3: 0xf43f5e,
+        ringColor: 0xff2a5f,
+        particleA: new THREE.Color('#ff2a5f'),
+        particleB: new THREE.Color('#f97316'),
+      }
+    };
 
-        const entryOverlay = document.getElementById('entryOverlay');
-        const enterBtn = document.getElementById('enterBtn');
-        const mainContent = document.getElementById('mainContent');
+    let currentTheme = THEMES.cyber;
 
-        const playStopBtn = document.getElementById('playStopBtn');
-        const muteBtn = document.getElementById('muteBtn');
-        const volumeSlider = document.getElementById('volumeSlider');
-        const volValue = document.getElementById('volValue');
+    // =========================================================================
+    // 2. THREE.JS SCENE SETUP
+    // =========================================================================
+    const canvas = document.getElementById('webgl-canvas');
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      powerPreference: 'high-performance',
+      alpha: false
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.25;
 
-        // Dreamy Lo-Fi Maj7 / Min9 chord frequencies
-        const chords = [
-            [174.61, 220.00, 261.63, 329.63], // Fmaj7
-            [164.81, 196.00, 246.94, 293.66], // Em7
-            [146.83, 174.61, 220.00, 261.63], // Dm7
-            [130.81, 196.00, 246.94, 329.63]  // Cmaj7
-        ];
-        let chordIndex = 0;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#050508');
+    scene.fog = new THREE.FogExp2('#050508', 0.042);
 
-        function playChord(freqs) {
-            if (!audioCtx || !isPlaying) return;
-            const now = audioCtx.currentTime;
+    const camera = new THREE.PerspectiveCamera(
+      48,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      100
+    );
+    camera.position.set(0, 0, 11);
 
-            freqs.forEach((freq) => {
-                const osc = audioCtx.createOscillator();
-                const noteGain = audioCtx.createGain();
-                const filter = audioCtx.createBiquadFilter();
+    // Procedural Studio Environment Map for Liquid Chrome Reflections
+    function createChromeEnvMap() {
+      const pmremGenerator = new THREE.PMREMGenerator(renderer);
+      pmremGenerator.compileEquirectangularShader();
 
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(freq + (Math.random() * 1.2 - 0.6), now);
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0x06070d);
 
-                filter.type = 'lowpass';
-                filter.frequency.setValueAtTime(650, now);
+      const stripGeo = new THREE.PlaneGeometry(14, 2.5);
+      const s1 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
+      s1.position.set(0, 7, -6);
+      s1.rotation.x = Math.PI / 3;
+      envScene.add(s1);
 
-                noteGain.gain.setValueAtTime(0.001, now);
-                noteGain.gain.linearRampToValueAtTime(0.12, now + 1.2);
-                noteGain.gain.exponentialRampToValueAtTime(0.001, now + 4.2);
+      const s2 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0x00f0ff, side: THREE.DoubleSide }));
+      s2.position.set(-8, -2, 4);
+      s2.rotation.y = Math.PI / 2.4;
+      envScene.add(s2);
 
-                osc.connect(filter);
-                filter.connect(noteGain);
-                noteGain.connect(masterGain);
+      const s3 = new THREE.Mesh(stripGeo, new THREE.MeshBasicMaterial({ color: 0xa855f7, side: THREE.DoubleSide }));
+      s3.position.set(8, 1, 4);
+      s3.rotation.y = -Math.PI / 2.4;
+      envScene.add(s3);
 
-                osc.start(now);
-                osc.stop(now + 4.3);
-            });
+      const renderTarget = pmremGenerator.fromScene(envScene, 0.04);
+      pmremGenerator.dispose();
+      return renderTarget.texture;
+    }
+
+    scene.environment = createChromeEnvMap();
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.35);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.PointLight(currentTheme.light1, 45, 30);
+    keyLight.position.set(5, 4, 6);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.PointLight(currentTheme.light2, 45, 30);
+    rimLight.position.set(-5, -4, 5);
+    scene.add(rimLight);
+
+    const backLight = new THREE.PointLight(currentTheme.light3, 30, 28);
+    backLight.position.set(0, 5, -6);
+    scene.add(backLight);
+
+    // =========================================================================
+    // 3. CENTRAL MORPHING LIQUID-CHROME SCULPTURE + ORBITAL RINGS
+    // =========================================================================
+    const sculptureGroup = new THREE.Group();
+    scene.add(sculptureGroup);
+
+    const coreGeo = new THREE.IcosahedronGeometry(2.15, 5);
+    const posAttr = coreGeo.attributes.position;
+    const basePositions = new Float32Array(posAttr.array.length);
+    basePositions.set(posAttr.array);
+
+    const coreMat = new THREE.MeshPhysicalMaterial({
+      color: 0xdbeafe,
+      metalness: 0.96,
+      roughness: 0.11,
+      iridescence: 1.0,
+      iridescenceIOR: 1.45,
+      iridescenceThicknessRange: [140, 620],
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.08,
+      envMapIntensity: 1.6
+    });
+
+    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+    sculptureGroup.add(coreMesh);
+
+    const cageGeo = new THREE.IcosahedronGeometry(2.55, 1);
+    const cageMat = new THREE.MeshBasicMaterial({
+      color: currentTheme.ringColor,
+      wireframe: true,
+      transparent: true,
+      opacity: 0.16
+    });
+    const cageMesh = new THREE.Mesh(cageGeo, cageMat);
+    sculptureGroup.add(cageMesh);
+
+    const ring1 = new THREE.Mesh(
+      new THREE.TorusGeometry(3.35, 0.018, 16, 140),
+      new THREE.MeshBasicMaterial({ color: currentTheme.light1, transparent: true, opacity: 0.65 })
+    );
+    ring1.rotation.x = Math.PI * 0.36;
+    ring1.rotation.y = Math.PI * 0.15;
+    sculptureGroup.add(ring1);
+
+    const ring2 = new THREE.Mesh(
+      new THREE.TorusGeometry(3.95, 0.014, 16, 160),
+      new THREE.MeshBasicMaterial({ color: currentTheme.light2, transparent: true, opacity: 0.5 })
+    );
+    ring2.rotation.x = -Math.PI * 0.28;
+    ring2.rotation.y = -Math.PI * 0.32;
+    sculptureGroup.add(ring2);
+
+    // =========================================================================
+    // 4. INTERACTIVE PARTICLE FIELD
+    // =========================================================================
+    const particleCount = window.innerWidth < 768 ? 900 : 1800;
+    const pGeo = new THREE.BufferGeometry();
+    const pPositions = new Float32Array(particleCount * 3);
+    const pBasePositions = new Float32Array(particleCount * 3);
+    const pColors = new Float32Array(particleCount * 3);
+    const pSeeds = new Float32Array(particleCount);
+
+    for (let i = 0; i < particleCount; i++) {
+      const i3 = i * 3;
+      const radius = 3.8 + Math.random() * 14;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+
+      const x = radius * Math.sin(phi) * Math.cos(theta);
+      const y = radius * Math.sin(phi) * Math.sin(theta) * 0.75;
+      const z = radius * Math.cos(phi) - 2.0;
+
+      pPositions[i3] = pBasePositions[i3] = x;
+      pPositions[i3 + 1] = pBasePositions[i3 + 1] = y;
+      pPositions[i3 + 2] = pBasePositions[i3 + 2] = z;
+      pSeeds[i] = Math.random() * Math.PI * 2;
+
+      const col = currentTheme.particleA.clone().lerp(currentTheme.particleB, Math.random());
+      pColors[i3] = col.r;
+      pColors[i3 + 1] = col.g;
+      pColors[i3 + 2] = col.b;
+    }
+
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+    pGeo.setAttribute('color', new THREE.BufferAttribute(pColors, 3));
+
+    const particleSystem = new THREE.Points(
+      pGeo,
+      new THREE.PointsMaterial({
+        size: 0.055,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.85,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    scene.add(particleSystem);
+
+    // =========================================================================
+    // 5. POINTER PARALLAX, SCROLL & ANIMATION LOOP
+    // =========================================================================
+    const pointer = new THREE.Vector2(0, 0);
+    const targetPointer = new THREE.Vector2(0, 0);
+    let scrollProgress = 0;
+    let burstEnergy = 0;
+
+    function triggerBurst() {
+      burstEnergy = 1.0;
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      targetPointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      targetPointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    }, { passive: true });
+
+    canvas.addEventListener('pointerdown', triggerBurst);
+
+    window.addEventListener('scroll', () => {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      scrollProgress = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    });
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+
+      pointer.x += (targetPointer.x - pointer.x) * 0.06;
+      pointer.y += (targetPointer.y - pointer.y) * 0.06;
+      burstEnergy *= 0.93;
+
+      const morphAmp = 0.22 + burstEnergy * 0.42;
+      const freq = 1.65;
+      for (let i = 0; i < posAttr.count; i++) {
+        const i3 = i * 3;
+        const bx = basePositions[i3];
+        const by = basePositions[i3 + 1];
+        const bz = basePositions[i3 + 2];
+
+        const wave =
+          Math.sin(bx * freq + elapsed * 1.6) *
+          Math.cos(by * freq + elapsed * 1.3) *
+          Math.sin(bz * freq + elapsed * 1.5);
+
+        const scale = 1 + wave * morphAmp;
+        posAttr.array[i3] = bx * scale;
+        posAttr.array[i3 + 1] = by * scale;
+        posAttr.array[i3 + 2] = bz * scale;
+      }
+      posAttr.needsUpdate = true;
+      coreGeo.computeVertexNormals();
+
+      sculptureGroup.rotation.y = elapsed * 0.22 + pointer.x * 0.55;
+      sculptureGroup.rotation.x = Math.sin(elapsed * 0.3) * 0.18 - pointer.y * 0.45;
+      sculptureGroup.position.y = Math.sin(elapsed * 0.9) * 0.18 + scrollProgress * 1.35;
+      sculptureGroup.scale.setScalar(1 + burstEnergy * 0.16);
+
+      cageMesh.rotation.y = -elapsed * 0.35;
+      cageMesh.rotation.z = elapsed * 0.2;
+      ring1.rotation.z = elapsed * 0.45 + burstEnergy * 1.5;
+      ring2.rotation.z = -elapsed * 0.35 - burstEnergy * 1.5;
+
+      const pArr = pGeo.attributes.position.array;
+      for (let i = 0; i < particleCount; i++) {
+        const i3 = i * 3;
+        const seed = pSeeds[i];
+        const burstPush = 1 + burstEnergy * 0.32;
+        pArr[i3] = pBasePositions[i3] * burstPush + Math.cos(elapsed * 0.5 + seed) * 0.22 + pointer.x * 0.45;
+        pArr[i3 + 1] = pBasePositions[i3 + 1] * burstPush + Math.sin(elapsed * 0.6 + seed) * 0.22 + pointer.y * 0.45;
+        pArr[i3 + 2] = pBasePositions[i3 + 2] * burstPush;
+      }
+      pGeo.attributes.position.needsUpdate = true;
+      particleSystem.rotation.y = elapsed * 0.04;
+
+      camera.position.x += (pointer.x * 1.15 - camera.position.x) * 0.05;
+      camera.position.y += (pointer.y * 0.75 - scrollProgress * 1.2 - camera.position.y) * 0.05;
+      camera.position.z += ((11 - scrollProgress * 1.8) - camera.position.z) * 0.05;
+      camera.lookAt(0, scrollProgress * 0.5, 0);
+
+      renderer.render(scene, camera);
+    }
+
+    animate();
+
+    // =========================================================================
+    // 6. THEME SWITCHER & CARD 3D TILT
+    // =========================================================================
+    document.querySelectorAll('.theme-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.theme;
+        if (!THEMES[key]) return;
+        currentTheme = THEMES[key];
+
+        document.querySelectorAll('.theme-btn').forEach((b) => {
+          b.classList.remove('bg-white/15', 'text-white');
+          b.classList.add('text-slate-400');
+        });
+        btn.classList.add('bg-white/15', 'text-white');
+        btn.classList.remove('text-slate-400');
+
+        const root = document.documentElement;
+        root.style.setProperty('--accent-primary', currentTheme.primary);
+        root.style.setProperty('--accent-secondary', currentTheme.secondary);
+        root.style.setProperty('--accent-rgb-1', currentTheme.rgb1);
+        root.style.setProperty('--accent-rgb-2', currentTheme.rgb2);
+
+        keyLight.color.setHex(currentTheme.light1);
+        rimLight.color.setHex(currentTheme.light2);
+        backLight.color.setHex(currentTheme.light3);
+        cageMat.color.setHex(currentTheme.ringColor);
+        ring1.material.color.setHex(currentTheme.light1);
+        ring2.material.color.setHex(currentTheme.light2);
+
+        const colArr = pGeo.attributes.color.array;
+        for (let i = 0; i < particleCount; i++) {
+          const i3 = i * 3;
+          const col = currentTheme.particleA.clone().lerp(currentTheme.particleB, (i % 100) / 100);
+          colArr[i3] = col.r;
+          colArr[i3 + 1] = col.g;
+          colArr[i3 + 2] = col.b;
         }
+        pGeo.attributes.color.needsUpdate = true;
+        triggerBurst();
+      });
+    });
 
-        function startChillAudio() {
-            if (!audioCtx) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                masterGain = audioCtx.createGain();
-                const initialGain = isMuted ? 0 : parseFloat(volumeSlider.value);
-                masterGain.gain.setValueAtTime(initialGain, audioCtx.currentTime);
-                masterGain.connect(audioCtx.destination);
-            }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
+    document.querySelectorAll('.tilt-card').forEach((card) => {
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.transform = `perspective(900px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg) translateY(-3px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
 
-            if (isPlaying) return;
-            isPlaying = true;
-            playStopBtn.textContent = 'Stop';
+    // =========================================================================
+    // 7. AMBIENT LO-FI WEB AUDIO SYNTH & ENTRY OVERLAY
+    // =========================================================================
+    let audioCtx;
+    let masterGain;
+    let isPlaying = false;
+    let isMuted = false;
+    let chordInterval;
+    let savedVolume = 0.4;
 
-            playChord(chords[chordIndex]);
-            chordIndex = (chordIndex + 1) % chords.length;
+    const entryOverlay = document.getElementById('entryOverlay');
+    const enterBtn = document.getElementById('enterBtn');
+    const mainContent = document.getElementById('mainContent');
+    const playStopBtn = document.getElementById('playStopBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const volValue = document.getElementById('volValue');
 
-            chordInterval = setInterval(() => {
-                playChord(chords[chordIndex]);
-                chordIndex = (chordIndex + 1) % chords.length;
-            }, 3800);
+    const chords = [
+      [174.61, 220.00, 261.63, 329.63], // Fmaj7
+      [164.81, 196.00, 246.94, 293.66], // Em7
+      [146.83, 174.61, 220.00, 261.63], // Dm7
+      [130.81, 196.00, 246.94, 329.63]  // Cmaj7
+    ];
+    let chordIndex = 0;
+
+    function playChord(freqs) {
+      if (!audioCtx || !isPlaying) return;
+      const now = audioCtx.currentTime;
+
+      freqs.forEach((freq) => {
+        const osc = audioCtx.createOscillator();
+        const noteGain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq + (Math.random() * 1.2 - 0.6), now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(650, now);
+
+        noteGain.gain.setValueAtTime(0.001, now);
+        noteGain.gain.linearRampToValueAtTime(0.12, now + 1.2);
+        noteGain.gain.exponentialRampToValueAtTime(0.001, now + 4.2);
+
+        osc.connect(filter);
+        filter.connect(noteGain);
+        noteGain.connect(masterGain);
+
+        osc.start(now);
+        osc.stop(now + 4.3);
+      });
+    }
+
+    function startChillAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = audioCtx.createGain();
+        const initialGain = isMuted ? 0 : parseFloat(volumeSlider.value);
+        masterGain.gain.setValueAtTime(initialGain, audioCtx.currentTime);
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      if (isPlaying) return;
+      isPlaying = true;
+      playStopBtn.textContent = 'Stop';
+
+      playChord(chords[chordIndex]);
+      chordIndex = (chordIndex + 1) % chords.length;
+
+      chordInterval = setInterval(() => {
+        playChord(chords[chordIndex]);
+        chordIndex = (chordIndex + 1) % chords.length;
+      }, 3800);
+    }
+
+    function stopChillAudio() {
+      isPlaying = false;
+      clearInterval(chordInterval);
+      playStopBtn.textContent = 'Play';
+    }
+
+    enterBtn.addEventListener('click', () => {
+      entryOverlay.classList.add('hidden');
+      mainContent.classList.add('visible');
+      triggerBurst();
+      startChillAudio();
+    });
+
+    playStopBtn.addEventListener('click', () => {
+      if (isPlaying) {
+        stopChillAudio();
+      } else {
+        startChillAudio();
+      }
+    });
+
+    muteBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+
+      if (isMuted) {
+        savedVolume = parseFloat(volumeSlider.value) || 0.4;
+        volumeSlider.value = 0;
+        volValue.textContent = '0%';
+        muteBtn.textContent = 'Unmute';
+        muteBtn.classList.add('muted');
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04);
         }
-
-        function stopChillAudio() {
-            isPlaying = false;
-            clearInterval(chordInterval);
-            playStopBtn.textContent = 'Play';
+      } else {
+        volumeSlider.value = savedVolume;
+        volValue.textContent = `${Math.round(savedVolume * 100)}%`;
+        muteBtn.textContent = 'Mute';
+        muteBtn.classList.remove('muted');
+        if (masterGain && audioCtx) {
+          masterGain.gain.setTargetAtTime(savedVolume, audioCtx.currentTime, 0.04);
         }
+      }
+    });
 
-        // Click to Enter Handler
-        enterBtn.addEventListener('click', () => {
-            entryOverlay.classList.add('hidden');
-            mainContent.classList.add('visible');
-            startChillAudio();
-        });
+    volumeSlider.addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      volValue.textContent = `${Math.round(val * 100)}%`;
 
-        // Play / Stop Toggle
-        playStopBtn.addEventListener('click', () => {
-            if (isPlaying) {
-                stopChillAudio();
-            } else {
-                startChillAudio();
-            }
-        });
+      if (val === 0) {
+        isMuted = true;
+        muteBtn.textContent = 'Unmute';
+        muteBtn.classList.add('muted');
+      } else {
+        isMuted = false;
+        savedVolume = val;
+        muteBtn.textContent = 'Mute';
+        muteBtn.classList.remove('muted');
+      }
 
-        // Mute / Unmute Toggle
-        muteBtn.addEventListener('click', () => {
-            isMuted = !isMuted;
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(val, audioCtx.currentTime, 0.04);
+      }
+    });
 
-            if (isMuted) {
-                savedVolume = parseFloat(volumeSlider.value) || 0.4;
-                volumeSlider.value = 0;
-                volValue.textContent = '0%';
-                muteBtn.textContent = 'Unmute';
-                muteBtn.classList.add('muted');
-                if (masterGain && audioCtx) {
-                    masterGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04);
-                }
-            } else {
-                volumeSlider.value = savedVolume;
-                volValue.textContent = `${Math.round(savedVolume * 100)}%`;
-                muteBtn.textContent = 'Mute';
-                muteBtn.classList.remove('muted');
-                if (masterGain && audioCtx) {
-                    masterGain.gain.setTargetAtTime(savedVolume, audioCtx.currentTime, 0.04);
-                }
-            }
-        });
+    // =========================================================================
+    // 8. NON-BLOCKING PWA INSTALL BANNER (Replaces native alert/confirm)
+    // =========================================================================
+    const pwaBanner = document.getElementById('pwaBanner');
+    const pwaBannerText = document.getElementById('pwaBannerText');
+    const pwaInstallBtn = document.getElementById('pwaInstallBtn');
+    const pwaCloseBtn = document.getElementById('pwaCloseBtn');
+    let deferredPrompt;
 
-        // Sliding Volume Control
-        volumeSlider.addEventListener('input', (e) => {
-            const val = parseFloat(e.target.value);
-            volValue.textContent = `${Math.round(val * 100)}%`;
+    pwaCloseBtn.addEventListener('click', () => {
+      pwaBanner.classList.add('hidden');
+    });
 
-            if (val === 0) {
-                isMuted = true;
-                muteBtn.textContent = 'Unmute';
-                muteBtn.classList.add('muted');
-            } else {
-                isMuted = false;
-                savedVolume = val;
-                muteBtn.textContent = 'Mute';
-                muteBtn.classList.remove('muted');
-            }
+    window.addEventListener('load', () => {
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      const isStandalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
 
-            if (masterGain && audioCtx) {
-                masterGain.gain.setTargetAtTime(val, audioCtx.currentTime, 0.04);
-            }
-        });
-    </script>
+      if (isIOS && !isStandalone) {
+        pwaBannerText.textContent = "Save to iPhone Home Screen: tap Safari's Share icon → 'Add to Home Screen'.";
+        pwaBanner.classList.remove('hidden');
+      }
+    });
 
-    <script>
-        window.addEventListener('load', function() {
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-            const isStandalone = window.navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      pwaBannerText.textContent = "Install 'My Projects' to your home screen for instant access?";
+      pwaInstallBtn.classList.remove('hidden');
+      pwaBanner.classList.remove('hidden');
+    });
 
-            if (isIOS && !isStandalone) {
-                alert("If you want to save this space to your iPhone home screen:\n\n1. Tap the Share icon in Safari.\n2. Tap 'Add to Home Screen'.");
-            }
-        });
-    </script>
-    <script>
-        let deferredPrompt;
-
-        window.addEventListener('beforeinstallprompt', (e) => {
-            e.preventDefault();
-            deferredPrompt = e;
-
-            const installApp = confirm("Would you like to install My Projects App to your home screen?");
-            
-            if (installApp) {
-                deferredPrompt.prompt();
-                deferredPrompt.userChoice.then((choiceResult) => {
-                    if (choiceResult.outcome === 'accepted') {
-                        console.log('User installed the app');
-                    }
-                    deferredPrompt = null;
-                });
-            }
-        });
-    </script>
+    pwaInstallBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      pwaBanner.classList.add('hidden');
+    });
+  </script>
 </body>
 </html>
